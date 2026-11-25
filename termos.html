@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Termos e privacidade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formal, calmo, confiável; lido no navegador do WhatsApp, em pé, no celular.
+   IDEA: um contrato brasileiro com "quadro-resumo" na abertura, como nos contratos de imóvel.
+   PICTURE: o próprio quadro-resumo, grande, em tinta azul de carimbo sobre papel branco.
+   COLOUR and TYPE: branco, tinta #172033, azul-carimbo #1d3f8f, marca-texto #ffe680 só onde falta preencher; Literata no texto, Public Sans na estrutura.
+   LAYOUT: coluna única de 68ch, cláusulas numeradas (são cláusulas de verdade), índice rolável no topo. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#12161f);--ink:light-dark(#172033,#e7eaf1);--soft:light-dark(#4a5468,#a9b1c2);
+  --stamp:light-dark(#1d3f8f,#8fb0ff);--rule:light-dark(#d9dee8,#2a3142);--panel:light-dark(#f3f6fc,#192030);
+  --mark:light-dark(#ffe680,#5c4d0a);--markink:light-dark(#3d3200,#fff3c2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Literata",Georgia,serif;overflow-x:clip}
+.wrap{max-width:46rem;margin:0 auto;padding:0 max(5vw,18px)}
+.sans{font-family:"Public Sans",system-ui,sans-serif}
+a{color:var(--stamp);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--stamp);outline-offset:3px;border-radius:4px}
+.fill{background:var(--mark);color:var(--markink);padding:0 .25em;border-radius:3px;font-family:"Public Sans",system-ui,sans-serif;font-size:.92em;font-weight:600}
+.draft{background:var(--mark);color:var(--markink);font:600 14px/1.45 "Public Sans",system-ui,sans-serif;padding:10px max(5vw,18px);text-align:center}
+header{padding:40px 0 8px}
+.issuer{font:600 14px/1.4 "Public Sans",system-ui,sans-serif;color:var(--soft);margin:0 0 14px}
+h1{font:700 clamp(30px,6vw,44px)/1.08 "Public Sans",system-ui,sans-serif;letter-spacing:-.015em;margin:0 0 12px;text-wrap:balance}
+.meta{font:15px/1.5 "Public Sans",system-ui,sans-serif;color:var(--soft);margin:0}
+.resumo{margin:28px 0 8px;border:2px solid var(--stamp);border-radius:10px;overflow:hidden}
+.resumo h2{margin:0;background:var(--stamp);color:var(--bg);font:700 17px/1.3 "Public Sans",system-ui,sans-serif;padding:12px 18px}
+.resumo dl{margin:0;display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr)}
+.resumo dt,.resumo dd{margin:0;padding:12px 18px;border-top:1px solid var(--rule)}
+.resumo dt{font:600 15px/1.4 "Public Sans",system-ui,sans-serif;color:var(--stamp);background:var(--panel)}
+.resumo dd{font-size:16px;line-height:1.5}
+.resumo dl>:nth-child(-n+2){border-top:0}
+nav.toc{position:static;background:var(--bg);border-bottom:1px solid var(--rule);margin-top:28px}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:thin}
+.scroll a{flex:none;font:600 14px/1 "Public Sans",system-ui,sans-serif;text-decoration:none;color:var(--ink);border:1px solid var(--rule);border-radius:999px;padding:11px 14px;min-height:44px;display:inline-flex;align-items:center}
+.scroll a:hover{border-color:var(--stamp);color:var(--stamp)}
+main section{padding:30px 0 6px;border-bottom:1px solid var(--rule)}
+main section:last-child{border-bottom:0}
+h2.cl{font:700 22px/1.25 "Public Sans",system-ui,sans-serif;margin:0 0 12px;display:flex;gap:.55em;text-wrap:balance}
+h2.cl span{color:var(--stamp)}
+p,li{margin:0 0 12px}
+ol.sub{list-style:none;padding:0;margin:0 0 8px}
+ol.sub>li{display:grid;grid-template-columns:2.6em minmax(0,1fr)}
+ol.sub>li>b{font:600 15px/1.65 "Public Sans",system-ui,sans-serif;color:var(--stamp)}
+ul{padding-left:1.2em}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 16px}
+th,td{text-align:left;vertical-align:top;padding:10px 10px 10px 0;border-bottom:1px solid var(--rule)}
+th{font:600 14px/1.35 "Public Sans",system-ui,sans-serif;color:var(--soft)}
+footer{padding:28px 0 48px;font:14px/1.6 "Public Sans",system-ui,sans-serif;color:var(--soft)}
+@media(min-width:900px){nav.toc{position:sticky;top:0;z-index:2}}
+@media(max-width:600px){body{font-size:16px}.resumo dl{grid-template-columns:minmax(0,1fr)}.resumo dt{border-top:1px solid var(--rule)}.resumo dd{border-top:0;padding-top:4px}.resumo dl>:nth-child(2){border-top:0}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font:600 13px/1.5 "Public Sans",system-ui,sans-serif;color:var(--soft)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="draft">Rascunho para revisão jurídica. Os trechos em amarelo precisam ser preenchidos ou confirmados antes da publicação.</div>
+
+<div class="wrap">
+<header>
+  <p class="issuer">Dossiê Já, operado por Kaike Souza Promoção de Vendas e Edição Ltda., CNPJ 67.298.009/0001-00</p>
+  <h1>Termos de uso e política de privacidade</h1>
+  <p class="meta">Versão 1.0, em vigor desde 25/11/2026. Ao responder OK no WhatsApp, você concorda com este documento.</p>
+</header>
+
+<section class="resumo" aria-labelledby="resumo-t">
+  <h2 id="resumo-t">Quadro-resumo</h2>
+  <dl>
+    <dt>O que fazemos</dt><dd>Montamos um dossiê sobre uma empresa a partir do CNPJ, só com dados públicos, entregue pelo WhatsApp.</dd>
+    <dt>O que não fazemos</dt><dd>Não consultamos o CPF de pessoas. Não damos nota de crédito nem recomendação de negócio.</dd>
+    <dt>Preço</dt><dd>Prévia grátis. Dossiê por R$ 29,90 ou 3 dossiês por R$ 59,90, pagos via Pix antes da entrega.</dd>
+    <dt>Seus dados</dt><dd>Guardamos seu número, nome de perfil, mensagens e CNPJs consultados, para prestar o serviço e manter o registro exigido por lei.</dd>
+    <dt>Seus direitos</dt><dd>Você pode pedir acesso, correção ou exclusão dos seus dados pelo e-mail <span class="fill">privacidade@dossieja.com.br</span>.</dd>
+  </dl>
+</section>
+
+<nav class="toc" aria-label="Seções">
+  <div class="scroll">
+    <a href="#servico">Serviço</a><a href="#uso">Uso permitido</a><a href="#limites">Limites</a><a href="#pagamento">Pagamento</a><a href="#dados">Seus dados</a><a href="#terceiros">Dados no dossiê</a><a href="#direitos">Direitos</a><a href="#geral">Disposições gerais</a>
+  </div>
+</nav>
+
+<main>
+<section id="servico">
+  <h2 class="cl"><span>1.</span>O serviço</h2>
+  <ol class="sub">
+    <li><b>1.1</b><p>O Dossiê Já permite consultar informações públicas sobre uma pessoa jurídica a partir do CNPJ, pelo WhatsApp.</p></li>
+    <li><b>1.2</b><p>A prévia gratuita mostra razão social, situação na Receita Federal, data de abertura, número de sócios e município.</p></li>
+    <li><b>1.3</b><p>O dossiê pago reúne, conforme disponível nas fontes: dados cadastrais, quadro de sócios e administradores, sanções no CEIS e no CNEP, inscrições em dívida ativa da União, processos judiciais em que a empresa é parte e uma leitura de risco por regras simples.</p></li>
+    <li><b>1.4</b><p>As fontes são a base de dados abertos do CNPJ da Receita Federal, o Portal da Transparência, a Procuradoria-Geral da Fazenda Nacional e os tribunais, estes consultados por meio de fornecedor especializado.</p></li>
+  </ol>
+</section>
+
+<section id="uso">
+  <h2 class="cl"><span>2.</span>Uso permitido</h2>
+  <ol class="sub">
+    <li><b>2.1</b><p>O serviço serve para avaliar uma relação comercial: contratar um fornecedor, vender a prazo, firmar parceria ou fazer uma compra.</p></li>
+    <li><b>2.2</b><p>É proibido usar o dossiê para discriminar, perseguir ou constranger pessoas, para revender as informações ou para qualquer finalidade ilícita.</p></li>
+    <li><b>2.3</b><p>Podemos suspender o atendimento a quem descumprir estas regras ou fizer consultas em volume incompatível com uso pessoal ou de pequena empresa.</p></li>
+  </ol>
+</section>
+
+<section id="limites">
+  <h2 class="cl"><span>3.</span>Limites das informações</h2>
+  <ol class="sub">
+    <li><b>3.1</b><p>As informações vêm de fontes públicas e são reproduzidas como estão. A base cadastral da Receita é atualizada mensalmente, então mudanças recentes podem não aparecer.</p></li>
+    <li><b>3.2</b><p>O dossiê informa a data da consulta. Não garantimos que ele esteja completo, e a ausência de um registro não prova que ele não exista.</p></li>
+    <li><b>3.3</b><p>A leitura de risco é um resumo de fatos públicos. Não é avaliação de crédito, parecer jurídico nem recomendação para fechar ou recusar um negócio. A decisão é sua.</p></li>
+  </ol>
+</section>
+
+<section id="pagamento">
+  <h2 class="cl"><span>4.</span>Pagamento, entrega e cancelamento</h2>
+  <ol class="sub">
+    <li><b>4.1</b><p>O pagamento é feito via Pix, por link gerado pelo Asaas, nosso intermediador de pagamentos. Não recebemos nem guardamos dados bancários seus.</p></li>
+    <li><b>4.2</b><p>O dossiê é enviado em PDF no WhatsApp, normalmente em poucos minutos após a confirmação do Pix.</p></li>
+    <li><b>4.3</b><p>No pacote de 3, o primeiro dossiê é do CNPJ consultado e os outros 2 ficam como créditos ligados ao seu número de WhatsApp, válidos por <span class="fill">12 meses</span>.</p></li>
+    <li><b>4.4</b><p>Se não conseguirmos entregar o dossiê por falha nossa, devolvemos o valor pago.</p></li>
+    <li><b>4.5</b><p>Você pode desistir da compra em até 7 dias (art. 49 do Código de Defesa do Consumidor). Dossiês já entregues não são reembolsáveis, porque o conteúdo é disponibilizado na hora. Créditos não usados são devolvidos.</p></li>
+    <li><b>4.6</b><p>Emitimos nota fiscal de serviço para cada compra.</p></li>
+  </ol>
+</section>
+
+<section id="dados">
+  <h2 class="cl"><span>5.</span>Como tratamos os seus dados</h2>
+  <p>Seguimos a Lei Geral de Proteção de Dados (Lei 13.709/2018). Quem decide sobre o tratamento, o controlador, é a Kaike Souza Promoção de Vendas e Edição Ltda.</p>
+  <table class="stack">
+    <thead><tr><th>Dado</th><th>Para quê</th><th>Base legal (LGPD)</th></tr></thead>
+    <tbody>
+      <tr><td>Número de WhatsApp e nome de perfil</td><td>Atender você e entregar o dossiê</td><td>Execução de contrato (art. 7º, V)</td></tr>
+      <tr><td>Mensagens da conversa</td><td>Entender o pedido e dar suporte</td><td>Execução de contrato (art. 7º, V)</td></tr>
+      <tr><td>CNPJs consultados, com data e hora</td><td>Registro de consultas, prevenção de abuso e segurança</td><td>Obrigação legal (art. 7º, II) e legítimo interesse (art. 7º, IX)</td></tr>
+      <tr><td>Dados do pedido e do pagamento</td><td>Cobrança, nota fiscal e obrigações fiscais</td><td>Execução de contrato e obrigação legal (art. 7º, V e II)</td></tr>
+    </tbody>
+  </table>
+  <ol class="sub">
+    <li><b>5.1</b><p>Compartilhamos dados só com os fornecedores que fazem o serviço funcionar: Meta (WhatsApp), Asaas (pagamento), provedores de banco de dados e de automação e o fornecedor de dados judiciais. Cada um recebe apenas o necessário para a sua parte.</p></li>
+    <li><b>5.2</b><p>O banco de dados fica em São Paulo. Alguns fornecedores, como a Meta, podem tratar dados fora do Brasil, com as garantias do art. 33 da LGPD.</p></li>
+    <li><b>5.3</b><p>Guardamos o registro de consultas por no mínimo 6 meses, como exige o Marco Civil da Internet (art. 15), e por até <span class="fill">12 meses</span> no total. Dados de pedidos e notas fiscais ficam pelo prazo da legislação fiscal. O restante é apagado em até <span class="fill">12 meses</span> após o seu último contato.</p></li>
+    <li><b>5.4</b><p>Usamos acesso restrito, conexões criptografadas e registro de acessos. Em caso de incidente de segurança relevante, avisaremos você e a ANPD.</p></li>
+  </ol>
+</section>
+
+<section id="terceiros">
+  <h2 class="cl"><span>6.</span>Dados de pessoas que aparecem no dossiê</h2>
+  <ol class="sub">
+    <li><b>6.1</b><p>O dossiê é sobre empresas. Ele pode mostrar nomes de sócios e administradores, como constam na base pública da Receita Federal, que já publica o CPF deles mascarado.</p></li>
+    <li><b>6.2</b><p>Nos processos judiciais, ocultamos os nomes de pessoas físicas que aparecem como parte contrária à empresa.</p></li>
+    <li><b>6.3</b><p>Tratamos esses dados públicos com base no art. 7º, §§ 3º e 4º, da LGPD, só para a finalidade de avaliar a empresa. Quem aparecer em um dossiê pode exercer os direitos da cláusula 7 pelo mesmo canal.</p></li>
+  </ol>
+</section>
+
+<section id="direitos">
+  <h2 class="cl"><span>7.</span>Seus direitos</h2>
+  <p>Você pode pedir, a qualquer momento: confirmação de que tratamos seus dados, acesso a eles, correção, anonimização ou exclusão do que for desnecessário, informação sobre com quem compartilhamos e revisão de decisões automatizadas (art. 18 da LGPD).</p>
+  <p>Escreva para <span class="fill">privacidade@dossieja.com.br</span>. Respondemos em até 15 dias. Se não ficar satisfeito, você pode reclamar à Autoridade Nacional de Proteção de Dados, em <a href="https://www.gov.br/anpd">gov.br/anpd</a>.</p>
+</section>
+
+<section id="geral">
+  <h2 class="cl"><span>8.</span>Disposições gerais</h2>
+  <ol class="sub">
+    <li><b>8.1</b><p>Podemos atualizar este documento. Mudanças relevantes serão avisadas no WhatsApp antes de valer para você.</p></li>
+    <li><b>8.2</b><p>Estes termos seguem a lei brasileira. Fica eleito o foro do domicílio do consumidor.</p></li>
+    <li><b>8.3</b><p>Atendimento: escreva "atendente" na conversa do WhatsApp ou envie e-mail para <span class="fill">contato@dossieja.com.br</span>.</p></li>
+  </ol>
+</section>
+</main>
+
+<footer>
+  Kaike Souza Promoção de Vendas e Edição Ltda., CNPJ 67.298.009/0001-00, <span class="fill">endereço</span>. Versão 1.0 de 25/11/2026.
+</footer>
+</div>
+</body>
+</html>
