@@ -365,9 +365,38 @@ window.DJ = {
   }
   input.addEventListener('input', atualiza);
   form.addEventListener('submit', function (e) { e.preventDefault(); atualiza(); hero.click(); });
+  /* Venda como conversão: guarda o clique do Google (gclid) e manda um código curto na mensagem do WhatsApp.
+     O bot lê o código e, quando o Pix cai, a venda volta para o Google Ads. */
+  var CLIQUE_URL = 'https://ekiak.app.n8n.cloud/webhook/site-clique';
+  function ler(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (x) { return null; } }
+  function gravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (x) {} }
+  (function () {
+    var q = new URLSearchParams(location.search), ids = {};
+    ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_campaign'].forEach(function (k) { if (q.get(k)) ids[k] = q.get(k).slice(0, 300); });
+    if (ids.gclid || ids.gbraid || ids.wbraid) { ids.em = Date.now(); gravar('dj_clique', ids); gravar('dj_ref', null); }
+  })();
+  function refDoClique() {
+    var ids = ler('dj_clique');
+    if (!ids || Date.now() - ids.em > 60 * 864e5) return '';
+    var ref = ler('dj_ref');
+    if (!ref) {
+      var abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; ref = '';
+      for (var i = 0; i < 5; i++) ref += abc[Math.floor(Math.random() * abc.length)];
+      gravar('dj_ref', ref);
+    }
+    var p = new URLSearchParams({ c: ref, p: location.pathname });
+    ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_campaign'].forEach(function (k) { if (ids[k]) p.set(k, ids[k]); });
+    try { fetch(CLIQUE_URL + '?' + p.toString(), { mode: 'no-cors', keepalive: true }); } catch (x) {}
+    return ref;
+  }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href*="wa.me"]');
     if (!a) return;
+    var ref = refDoClique();
+    if (ref) {
+      var u = new URL(a.href), t = (u.searchParams.get('text') || '').replace(/\s*\(ref [A-Z0-9]{5}\)/i, '');
+      a.href = waLink(t + ' (ref ' + ref + ')');
+    }
     if (window.fbq) fbq('track', 'Contact', { content_name: a.id || 'whatsapp' });
     if (window.gtag && c.googleAdsId && c.googleAdsLabel) {
       /* Espera o Google registrar a conversão antes de sair da página (máx. 600 ms). */
