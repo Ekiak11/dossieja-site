@@ -323,8 +323,8 @@ Aberta há 10 meses · 2 sócios · Niterói/RJ<br>
 /* Configuração de rastreamento: preencha os IDs quando as contas estiverem prontas. */
 window.DJ = {
   whatsapp: '5521985148593',
-  googleAdsId: '',      /* ex.: AW-123456789 */
-  googleAdsLabel: '',   /* rótulo da conversão "Clique no WhatsApp" */
+  googleAdsId: 'AW-18596132782',
+  googleAdsLabel: '07LkCO2i2MAdEK7vqaNF',
   metaPixelId: '1072687429161882'
 };
 (function () {
@@ -352,8 +352,19 @@ window.DJ = {
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href*="wa.me"]');
     if (!a) return;
-    if (window.gtag && c.googleAdsId && c.googleAdsLabel) gtag('event', 'conversion', { send_to: c.googleAdsId + '/' + c.googleAdsLabel });
     if (window.fbq) fbq('track', 'Contact', { content_name: a.id || 'whatsapp' });
+    if (window.gtag && c.googleAdsId && c.googleAdsLabel) {
+      /* Espera o Google registrar a conversão antes de sair da página (máx. 600 ms). */
+      var href = a.href, foi = false;
+      function vai() { if (!foi) { foi = true; window.location.href = href; } }
+      if (a.target !== '_blank' && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        setTimeout(vai, 600);
+        gtag('event', 'conversion', { send_to: c.googleAdsId + '/' + c.googleAdsLabel, transport_type: 'beacon', event_callback: vai });
+      } else {
+        gtag('event', 'conversion', { send_to: c.googleAdsId + '/' + c.googleAdsLabel, transport_type: 'beacon' });
+      }
+    }
   }, true);
 })();
 </script>
