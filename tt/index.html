@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dossiê Já · abrindo o WhatsApp</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         font-family: Inter, system-ui, sans-serif; background: #f4f6f9; color: #10213a; text-align: center; }
+  a { display: inline-flex; margin-top: 16px; padding: 14px 22px; border-radius: 10px; background: #25d366;
+       color: #07311a; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <p>Abrindo o WhatsApp do Dossiê Já…</p>
+  <a id="ir" href="https://wa.me/5521985148593?text=Quero%20consultar%20um%20CNPJ%20(tt)">Abrir o WhatsApp</a>
+</main>
+<script>
+(function () {
+  var ORIGEM = 'tiktok', SIGLA = 'tt';
+  var CHAVE = 'phc_ofuuwMfBq6mGXHWRLwYEFBhck8uhSvMurnEo5ZBMrEAv';
+  var wa = document.getElementById('ir').href;
+
+  function uuid() {
+    try { return crypto.randomUUID(); } catch (e) {
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+        var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+    }
+  }
+  /* Reaproveita o visitante da PostHog se ele já passou pelo site; senão cria um. */
+  var id = null;
+  try { id = (JSON.parse(localStorage.getItem('ph_' + CHAVE + '_posthog') || '{}') || {}).distinct_id; } catch (e) {}
+  if (!id) { try { id = localStorage.getItem('dj_visitante'); } catch (e) {} }
+  if (!id) { id = uuid(); try { localStorage.setItem('dj_visitante', id); } catch (e) {} }
+
+  var ua = navigator.userAgent || '';
+  var aparelho = /iPad|Tablet/i.test(ua) ? 'Tablet' : (/Mobi|Android|iPhone/i.test(ua) ? 'Mobile' : 'Desktop');
+  var props = {
+    $current_url: location.href, $host: location.host, $pathname: location.pathname,
+    $referrer: document.referrer || '$direct',
+    $referring_domain: document.referrer ? new URL(document.referrer).host : '$direct',
+    $device_type: aparelho, $session_id: uuid(), $process_person_profile: false,
+    utm_source: ORIGEM, utm_medium: 'social', botao: 'atalho-' + SIGLA, atalho: SIGLA
+  };
+  var agora = new Date().toISOString();
+  var corpo = JSON.stringify({ api_key: CHAVE, batch: [
+    { event: '$pageview', distinct_id: id, properties: props, timestamp: agora },
+    { event: 'clique_whatsapp', distinct_id: id, properties: props, timestamp: agora }
+  ] });
+  var url = 'https://us.i.posthog.com/batch/';
+  var foi = false;
+  try { foi = navigator.sendBeacon(url, new Blob([corpo], { type: 'text/plain' })); } catch (e) {}
+  if (!foi) { try { fetch(url, { method: 'POST', body: corpo, keepalive: true, mode: 'no-cors' }); } catch (e) {} }
+
+  setTimeout(function () { location.replace(wa); }, 150);
+})();
+</script>
+</body>
+</html>
