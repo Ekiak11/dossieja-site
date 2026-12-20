@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Cadastro · Nota fiscal pelo WhatsApp</title>
+<style>
+  :root { --cor: #128c7e; --cor-esc: #0b6b60; --erro: #b42318; --borda: #d0d5dd; --texto: #1d2939; --suave: #667085; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--texto); background: #f2f4f7; }
+  main { max-width: 520px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--suave); margin: 0 0 20px; }
+  .card { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+  .card h2 { font-size: 16px; margin: 0 0 12px; display: flex; gap: 8px; align-items: center; }
+  .num { width: 24px; height: 24px; border-radius: 50%; background: var(--cor); color: #fff; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
+  .dica { color: var(--suave); font-size: 13px; margin: 4px 0 0; }
+  input, textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 8px; background: #fff; }
+  input:focus, textarea:focus { outline: 2px solid var(--cor); border-color: var(--cor); }
+  textarea { min-height: 72px; resize: vertical; }
+  button { width: 100%; font: inherit; font-weight: 600; padding: 12px; border: 0; border-radius: 8px; background: var(--cor); color: #fff; margin-top: 16px; cursor: pointer; }
+  button:hover { background: var(--cor-esc); }
+  button:disabled { opacity: .6; cursor: progress; }
+  .empresa { background: #ecfdf3; border: 1px solid #abefc6; border-radius: 8px; padding: 10px 12px; margin-top: 12px; font-size: 14px; }
+  .msg { border-radius: 8px; padding: 10px 12px; margin-top: 12px; font-size: 14px; }
+  .msg.erro { background: #fef3f2; border: 1px solid #fecdca; color: var(--erro); }
+  .oculto { display: none; }
+  .seguranca { font-size: 13px; color: var(--suave); display: flex; gap: 8px; }
+  .ok { text-align: center; }
+  .ok .grande { font-size: 44px; }
+  code { background: #f2f4f7; padding: 2px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Emitir nota fiscal pelo WhatsApp</h1>
+  <p class="sub" id="sub">Cadastro rápido, uma vez só.</p>
+
+  <div id="invalido" class="card oculto"><p id="invalidoTexto"></p></div>
+
+  <form id="form" class="oculto" novalidate>
+    <section class="card">
+      <h2><span class="num">1</span> Sua empresa</h2>
+      <label for="cnpj">CNPJ</label>
+      <input id="cnpj" inputmode="numeric" autocomplete="off" placeholder="00.000.000/0000-00" maxlength="18" required>
+      <div id="empresa" class="empresa oculto"></div>
+      <div id="erroCnpj" class="msg erro oculto"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">2</span> Serviço que você presta</h2>
+      <label for="ctribnac">Código do serviço (nacional)</label>
+      <input id="ctribnac" inputmode="numeric" placeholder="00.00.00" maxlength="8" required>
+      <p class="dica">O mesmo código que aparece quando você emite nota no Emissor Nacional (ex.: 17.06.01).</p>
+      <label for="descricao">Descrição padrão da nota</label>
+      <textarea id="descricao" maxlength="500" placeholder="Ex.: Serviço de design gráfico" required></textarea>
+      <p class="dica">Vai em toda nota, a não ser que você escreva outra no pedido.</p>
+      <div id="blocoAliquota" class="oculto">
+        <label for="aliquota">Alíquota aproximada do Simples (%)</label>
+        <input id="aliquota" inputmode="decimal" placeholder="6,00">
+      </div>
+      <label for="email">E-mail (opcional)</label>
+      <input id="email" type="email" autocomplete="email" placeholder="voce@empresa.com.br">
+    </section>
+
+    <section class="card">
+      <h2><span class="num">3</span> Certificado digital A1</h2>
+      <label for="pfx">Arquivo do certificado (.pfx ou .p12)</label>
+      <input id="pfx" type="file" accept=".pfx,.p12,application/x-pkcs12" required>
+      <label for="senha">Senha do certificado</label>
+      <input id="senha" type="password" autocomplete="off" required>
+      <p class="seguranca">🔒 O arquivo e a senha vão criptografados e ficam guardados num cofre. Só são usados para assinar as notas que você pedir no WhatsApp.</p>
+    </section>
+
+    <div id="erro" class="msg erro oculto"></div>
+    <button id="enviar" type="submit">Concluir cadastro</button>
+  </form>
+
+  <div id="pronto" class="card ok oculto">
+    <div class="grande">✅</div>
+    <h2 style="justify-content:center">Cadastro concluído!</h2>
+    <p id="prontoTexto"></p>
+    <p>Volte ao WhatsApp e mande, por exemplo:<br><code>#nota 150 123.456.789-09 Maria Silva</code></p>
+  </div>
+</main>
+<script>
+(() => {
+  const API = "https://teagzpcrtcvjnwwnnxqw.supabase.co/functions/v1/cadastro-nfse";
+  const token = new URLSearchParams(location.search).get("t") || "";
+  history.replaceState(null, "", location.pathname + "?t=" + encodeURIComponent(token)); // tira outros parâmetros
+  const $ = (id) => document.getElementById(id);
+  const mostra = (el, sim) => el.classList.toggle("oculto", !sim);
+  const so = (s) => s.replace(/\D/g, "");
+  const erroEm = (el, texto) => { el.textContent = texto || ""; mostra(el, !!texto); };
+
+  async function chamar(corpo) {
+    const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: token, ...corpo }) });
+    let d = {};
+    try { d = await r.json(); } catch { d = { ok: false, mensagem: "Erro de conexão. Tente de novo." }; }
+    return d;
+  }
+
+  // Máscaras
+  $("cnpj").addEventListener("input", (e) => {
+    const d = so(e.target.value).slice(0, 14);
+    e.target.value = d.replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
+      .replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d)/, "$1-$2");
+    if (d.length === 14) consultarCnpj(d);
+    else { mostra($("empresa"), false); erroEm($("erroCnpj"), ""); }
+  });
+  $("ctribnac").addEventListener("input", (e) => {
+    const d = so(e.target.value).slice(0, 6);
+    e.target.value = d.replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{2})(\d)/, "$1.$2.$3");
+  });
+
+  let ultimoCnpj = "", cnpjOk = false;
+  async function consultarCnpj(d) {
+    if (d === ultimoCnpj) return;
+    ultimoCnpj = d; cnpjOk = false;
+    erroEm($("erroCnpj"), ""); mostra($("empresa"), true); $("empresa").textContent = "Consultando…";
+    const r = await chamar({ acao: "cnpj", cnpj: d });
+    if (d !== ultimoCnpj) return;
+    if (!r.ok) { mostra($("empresa"), false); erroEm($("erroCnpj"), r.mensagem); return; }
+    cnpjOk = true;
+    $("empresa").textContent = `${r.razao_social} · ${r.municipio}/${r.uf} · ${r.regime === "mei" ? "MEI" : "Simples Nacional"}`;
+    mostra($("blocoAliquota"), r.regime !== "mei");
+    if (r.email && !$("email").value) $("email").value = r.email;
+  }
+
+  function lerArquivo(f) {
+    return new Promise((ok, falha) => {
+      const fr = new FileReader();
+      fr.onload = () => ok(String(fr.result).split(",")[1] || "");
+      fr.onerror = () => falha(fr.error);
+      fr.readAsDataURL(f);
+    });
+  }
+
+  $("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    erroEm($("erro"), "");
+    const f = $("pfx").files[0];
+    if (!cnpjOk) return erroEm($("erro"), "Confira o CNPJ no passo 1.");
+    if (so($("ctribnac").value).length !== 6) return erroEm($("erro"), "Preencha o código do serviço (00.00.00).");
+    if ($("descricao").value.trim().length < 5) return erroEm($("erro"), "Escreva a descrição do serviço.");
+    if (!f) return erroEm($("erro"), "Escolha o arquivo do certificado.");
+    if (f.size > 150000) return erroEm($("erro"), "Esse arquivo é grande demais para um certificado A1.");
+    if (!$("senha").value) return erroEm($("erro"), "Digite a senha do certificado.");
+    const btn = $("enviar");
+    btn.disabled = true; btn.textContent = "Conferindo o certificado…";
+    try {
+      const r = await chamar({
+        acao: "enviar", cnpj: so($("cnpj").value), ctribnac: $("ctribnac").value, descricao: $("descricao").value,
+        email: $("email").value, aliquota: $("aliquota").value, pfx_b64: await lerArquivo(f), senha: $("senha").value,
+      });
+      if (!r.ok) { erroEm($("erro"), r.mensagem || "Não deu certo. Tente de novo."); return; }
+      $("senha").value = "";
+      mostra($("form"), false); mostra($("pronto"), true);
+      $("prontoTexto").textContent = `${r.razao_social} já pode emitir notas pelo WhatsApp. Certificado válido até ${new Date(r.valido_ate).toLocaleDateString("pt-BR")}.`;
+      window.scrollTo(0, 0);
+    } catch {
+      erroEm($("erro"), "Erro de conexão. Tente de novo.");
+    } finally {
+      btn.disabled = false; btn.textContent = "Concluir cadastro";
+    }
+  });
+
+  // Confere o link
+  (async () => {
+    if (!/^[0-9a-f]{36}$/.test(token)) { $("invalidoTexto").textContent = "Link inválido. Peça um novo no WhatsApp."; mostra($("invalido"), true); return; }
+    try {
+      const r = await (await fetch(API + "?t=" + token)).json();
+      if (!r.ok) { $("invalidoTexto").textContent = r.mensagem; mostra($("invalido"), true); return; }
+      $("sub").textContent = `Cadastro para o WhatsApp terminado em ${r.numero_final}. Leva uns 2 minutos.`;
+      mostra($("form"), true);
+    } catch {
+      $("invalidoTexto").textContent = "Não consegui abrir o cadastro. Verifique a internet e recarregue a página."; mostra($("invalido"), true);
+    }
+  })();
+})();
+</script>
+</body>
+</html>
