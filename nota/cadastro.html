@@ -31,6 +31,12 @@
   .seguranca { font-size: 13px; color: var(--suave); display: flex; gap: 8px; }
   .ok { text-align: center; }
   .ok .grande { font-size: 44px; }
+  .opcoes { display: grid; gap: 8px; margin-bottom: 4px; }
+  .opcao { display: flex; gap: 8px; align-items: center; font-weight: 500; margin: 0; }
+  .opcao input { width: auto; }
+  .passos { padding-left: 20px; font-size: 14px; margin: 8px 0; }
+  .passos li { margin-bottom: 6px; }
+  a { color: var(--cor-esc); }
   code { background: #f2f4f7; padding: 2px 6px; border-radius: 4px; }
 </style>
 </head>
@@ -67,12 +73,29 @@
     </section>
 
     <section class="card">
-      <h2><span class="num">3</span> Certificado digital A1</h2>
-      <label for="pfx">Arquivo do certificado (.pfx ou .p12)</label>
-      <input id="pfx" type="file" accept=".pfx,.p12,application/x-pkcs12" required>
-      <label for="senha">Senha do certificado</label>
-      <input id="senha" type="password" autocomplete="off" required>
-      <p class="seguranca">🔒 O arquivo e a senha vão criptografados e ficam guardados num cofre. Só são usados para assinar as notas que você pedir no WhatsApp.</p>
+      <h2><span class="num">3</span> Assinatura das notas</h2>
+      <div class="opcoes">
+        <label class="opcao"><input type="radio" name="modo" value="certificado" checked> Tenho certificado digital A1</label>
+        <label class="opcao"><input type="radio" name="modo" value="procuracao"> Não tenho certificado</label>
+      </div>
+      <div id="blocoCert">
+        <label for="pfx">Arquivo do certificado (.pfx ou .p12)</label>
+        <input id="pfx" type="file" accept=".pfx,.p12,application/x-pkcs12">
+        <label for="senha">Senha do certificado</label>
+        <input id="senha" type="password" autocomplete="off">
+        <p class="seguranca">🔒 O arquivo e a senha vão criptografados e ficam guardados num cofre. Só são usados para assinar as notas que você pedir no WhatsApp.</p>
+      </div>
+      <div id="blocoProc" class="oculto">
+        <p class="dica" style="color:var(--texto)">Sem problema. Você autoriza a gente, uma vez, a emitir as suas notas pelo gov.br. A nota continua saindo no nome e no CNPJ da sua empresa.</p>
+        <ol class="passos">
+          <li>Entre em <a href="https://servicos.receitafederal.gov.br" target="_blank" rel="noopener">servicos.receitafederal.gov.br</a> com a sua conta gov.br.</li>
+          <li>Vá em <b>Controle de Acesso</b> &gt; <b>Minhas Autorizações de Acesso</b> &gt; <b>Nova Autorização</b>.</li>
+          <li>Autorize o CNPJ <b><span id="procCnpj">67.298.009/0001-00</span></b> (<span id="procNome">KAIKE SOUZA PROMOCAO DE VENDAS E EDICAO LTDA</span>), marque só o serviço <b>NFS-e</b> e escolha a validade (até 5 anos).</li>
+          <li>Confirme com o código do app gov.br.</li>
+        </ol>
+        <label class="opcao"><input id="fizProc" type="checkbox"> Já fiz (ou vou fazer agora) a autorização</label>
+        <p class="dica">A primeira nota só sai depois que a autorização for aceita do nosso lado. Avisamos no WhatsApp.</p>
+      </div>
     </section>
 
     <div id="erro" class="msg erro oculto"></div>
@@ -116,6 +139,11 @@
     e.target.value = d.replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{2})(\d)/, "$1.$2.$3");
   });
 
+  document.querySelectorAll('input[name="modo"]').forEach((r) => r.addEventListener("change", () => {
+    const proc = document.querySelector('input[name="modo"]:checked').value === "procuracao";
+    mostra($("blocoCert"), !proc); mostra($("blocoProc"), proc); erroEm($("erro"), "");
+  }));
+
   let ultimoCnpj = "", cnpjOk = false;
   async function consultarCnpj(d) {
     if (d === ultimoCnpj) return;
@@ -142,24 +170,30 @@
   $("form").addEventListener("submit", async (e) => {
     e.preventDefault();
     erroEm($("erro"), "");
+    const modo = document.querySelector('input[name="modo"]:checked').value;
     const f = $("pfx").files[0];
     if (!cnpjOk) return erroEm($("erro"), "Confira o CNPJ no passo 1.");
     if (so($("ctribnac").value).length !== 6) return erroEm($("erro"), "Preencha o código do serviço (00.00.00).");
     if ($("descricao").value.trim().length < 5) return erroEm($("erro"), "Escreva a descrição do serviço.");
-    if (!f) return erroEm($("erro"), "Escolha o arquivo do certificado.");
-    if (f.size > 150000) return erroEm($("erro"), "Esse arquivo é grande demais para um certificado A1.");
-    if (!$("senha").value) return erroEm($("erro"), "Digite a senha do certificado.");
+    if (modo === "certificado") {
+      if (!f) return erroEm($("erro"), "Escolha o arquivo do certificado.");
+      if (f.size > 150000) return erroEm($("erro"), "Esse arquivo é grande demais para um certificado A1.");
+      if (!$("senha").value) return erroEm($("erro"), "Digite a senha do certificado.");
+    } else if (!$("fizProc").checked) return erroEm($("erro"), "Marque que fez (ou vai fazer) a autorização no gov.br.");
     const btn = $("enviar");
-    btn.disabled = true; btn.textContent = "Conferindo o certificado…";
+    btn.disabled = true; btn.textContent = modo === "certificado" ? "Conferindo o certificado…" : "Salvando…";
     try {
       const r = await chamar({
         acao: "enviar", cnpj: so($("cnpj").value), ctribnac: $("ctribnac").value, descricao: $("descricao").value,
-        email: $("email").value, aliquota: $("aliquota").value, pfx_b64: await lerArquivo(f), senha: $("senha").value,
+        email: $("email").value, aliquota: $("aliquota").value, modo,
+        ...(modo === "certificado" ? { pfx_b64: await lerArquivo(f), senha: $("senha").value } : {}),
       });
       if (!r.ok) { erroEm($("erro"), r.mensagem || "Não deu certo. Tente de novo."); return; }
       $("senha").value = "";
       mostra($("form"), false); mostra($("pronto"), true);
-      $("prontoTexto").textContent = `${r.razao_social} já pode emitir notas pelo WhatsApp. Certificado válido até ${new Date(r.valido_ate).toLocaleDateString("pt-BR")}.`;
+      $("prontoTexto").textContent = r.procuracao
+        ? `${r.razao_social} está cadastrada. Assim que a autorização no gov.br for aceita, você já pode emitir pelo WhatsApp.`
+        : `${r.razao_social} já pode emitir notas pelo WhatsApp. Certificado válido até ${new Date(r.valido_ate).toLocaleDateString("pt-BR")}.`;
       window.scrollTo(0, 0);
     } catch {
       erroEm($("erro"), "Erro de conexão. Tente de novo.");
