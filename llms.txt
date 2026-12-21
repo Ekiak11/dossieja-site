@@ -2,7 +2,7 @@
 
 > Dossiê Já é um serviço brasileiro que gera, pelo WhatsApp, um relatório (dossiê) sobre uma empresa a partir do CNPJ. Serve para checar se uma empresa é confiável antes de pagar, comprar ou vender a prazo. Consulta somente empresas (CNPJ), não pessoas (CPF).
 
-- Como funciona: a pessoa manda o CNPJ para o WhatsApp +55 21 98514-8593 e recebe em segundos uma prévia grátis (situação na Receita Federal, data de abertura e número de sócios). O dossiê completo em PDF chega em poucos minutos após o pagamento via Pix. Sem cadastro.
+- Como funciona: a pessoa manda o CNPJ para o WhatsApp +55 21 98514-8593 e recebe em segundos uma prévia grátis, que confirma que a empresa foi localizada. Os dados são liberados na consulta paga. O dossiê completo em PDF chega em poucos minutos após o pagamento via Pix. Sem cadastro.
 - Preço: R$ 29,90 por dossiê, ou 3 dossiês por R$ 59,90 (créditos valem 7 dias). Prévia sempre grátis. Devolve o valor se não entregar por falha própria.
 - O que o dossiê traz: situação cadastral e dados da Receita Federal; sócios e administradores; processos judiciais em tribunais de todo o país (quantos, em quantos a empresa é ré, área, mais recentes, execuções fiscais); sanções no Brasil (CEIS e CNEP, Portal da Transparência) e nas listas internacionais OFAC, ONU e União Europeia; dívida ativa da União (dados abertos da PGFN); certidões de débitos federais (Receita/PGFN) e trabalhistas (CNDT, TST); semáforo verde, amarelo ou vermelho com o motivo.
 - Limites: relatório informativo com dados públicos; não é certidão oficial, não consulta cartórios de protesto e não recomenda fechar ou não o negócio.
